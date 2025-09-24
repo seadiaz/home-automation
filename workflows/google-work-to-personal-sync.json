@@ -1,0 +1,444 @@
+{
+    "name": "Sync Prodigio Calendar",
+    "nodes": [
+        {
+            "parameters": {},
+            "id": "c17a890d-7887-4b1a-acec-c65f056abd1b",
+            "name": "Cron Trigger",
+            "type": "n8n-nodes-base.cron",
+            "typeVersion": 1,
+            "position": [
+                224,
+                -224
+            ]
+        },
+        {
+            "parameters": {
+                "operation": "getAll",
+                "calendar": {
+                    "__rl": true,
+                    "value": "sebastian.diaz@prodigio.tech",
+                    "mode": "list",
+                    "cachedResultName": "sebastian.diaz@prodigio.tech"
+                },
+                "limit": 100,
+                "options": {
+                    "timeMin": "={{ new Date().toISOString() }}",
+                    "timeMax": "={{ new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString() }}"
+                }
+            },
+            "id": "d475fb57-43ea-4270-988c-4f83416bda01",
+            "name": "Google Work Calendar - Read Events",
+            "type": "n8n-nodes-base.googleCalendar",
+            "typeVersion": 1,
+            "position": [
+                448,
+                -320
+            ],
+            "credentials": {
+                "googleCalendarOAuth2Api": {
+                    "id": "2AfqhYHBTAfzqhtD",
+                    "name": "Google Calendar account 2"
+                }
+            }
+        },
+        {
+            "parameters": {
+                "operation": "getAll",
+                "calendar": {
+                    "__rl": true,
+                    "value": "seadiaz@gmail.com",
+                    "mode": "list",
+                    "cachedResultName": "Personal"
+                },
+                "limit": 100,
+                "options": {
+                    "timeMin": "={{ new Date().toISOString() }}",
+                    "timeMax": "={{ new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString() }}"
+                }
+            },
+            "id": "9be8df00-f0ee-4d37-9196-b34ed9f237d8",
+            "name": "Google Personal Calendar - Read Events",
+            "type": "n8n-nodes-base.googleCalendar",
+            "typeVersion": 1,
+            "position": [
+                672,
+                -128
+            ],
+            "credentials": {
+                "googleCalendarOAuth2Api": {
+                    "id": "8Z4R2se5KKTsmpib",
+                    "name": "Google Calendar account"
+                }
+            }
+        },
+        {
+            "parameters": {
+                "calendar": {
+                    "__rl": true,
+                    "value": "seadiaz@gmail.com",
+                    "mode": "list",
+                    "cachedResultName": "Personal"
+                },
+                "start": "={{ $json.start.dateTime }}",
+                "end": "={{ $json.end.dateTime }}",
+                "additionalFields": {
+                    "description": "={{ $json.description }}",
+                    "summary": "={{ $json.summary }}"
+                }
+            },
+            "id": "57c81714-c979-45a2-8549-3512d9b7b03b",
+            "name": "Google Personal Calendar - Create Event",
+            "type": "n8n-nodes-base.googleCalendar",
+            "typeVersion": 1,
+            "position": [
+                1792,
+                -224
+            ],
+            "credentials": {
+                "googleCalendarOAuth2Api": {
+                    "id": "8Z4R2se5KKTsmpib",
+                    "name": "Google Calendar account"
+                }
+            }
+        },
+        {
+            "parameters": {
+                "jsCode": "// Log sync results\nconst events = $input.all();\nconsole.log(`Successfully synced ${events.length} events from work to personal calendar`);\n\n// Return summary for monitoring\nreturn [{\n  json: {\n    syncedEvents: events.length,\n    timestamp: new Date().toISOString(),\n    status: 'success'\n  }\n}];"
+            },
+            "id": "74cfdbc5-59a4-4fac-844c-f57ef6381536",
+            "name": "Log Sync Results",
+            "type": "n8n-nodes-base.code",
+            "typeVersion": 2,
+            "position": [
+                2016,
+                -224
+            ]
+        },
+        {
+            "parameters": {},
+            "type": "n8n-nodes-base.merge",
+            "typeVersion": 3.2,
+            "position": [
+                1344,
+                -224
+            ],
+            "id": "3e0deac7-8c5e-491a-9c04-4552f915d1e6",
+            "name": "Merge"
+        },
+        {
+            "parameters": {
+                "conditions": {
+                    "options": {
+                        "caseSensitive": true,
+                        "leftValue": "",
+                        "typeValidation": "strict",
+                        "version": 2
+                    },
+                    "conditions": [
+                        {
+                            "id": "58052921-e6fa-45a2-a8d5-d5fae808331e",
+                            "leftValue": "={{ $json.eventType }}",
+                            "rightValue": "workingLocation",
+                            "operator": {
+                                "type": "string",
+                                "operation": "notEquals"
+                            }
+                        }
+                    ],
+                    "combinator": "and"
+                },
+                "options": {}
+            },
+            "type": "n8n-nodes-base.filter",
+            "typeVersion": 2.2,
+            "position": [
+                672,
+                -320
+            ],
+            "id": "5dfbc084-3f16-4ed0-9fd2-27e3d2cbfc98",
+            "name": "Filter Event Type Working Location"
+        },
+        {
+            "parameters": {
+                "conditions": {
+                    "options": {
+                        "caseSensitive": true,
+                        "leftValue": "",
+                        "typeValidation": "strict",
+                        "version": 2
+                    },
+                    "conditions": [
+                        {
+                            "id": "cf9ebccf-9bef-4431-92cb-de30177531f5",
+                            "leftValue": "={{ $json.eventType }}",
+                            "rightValue": "birthday",
+                            "operator": {
+                                "type": "string",
+                                "operation": "notEquals"
+                            }
+                        }
+                    ],
+                    "combinator": "and"
+                },
+                "options": {}
+            },
+            "type": "n8n-nodes-base.filter",
+            "typeVersion": 2.2,
+            "position": [
+                896,
+                -128
+            ],
+            "id": "301a9c64-da35-4b3f-826c-8952c1a97400",
+            "name": "Filter Birthday Event Type"
+        },
+        {
+            "parameters": {
+                "conditions": {
+                    "options": {
+                        "caseSensitive": true,
+                        "leftValue": "",
+                        "typeValidation": "strict",
+                        "version": 2
+                    },
+                    "conditions": [
+                        {
+                            "id": "697825cf-e87e-4d28-bd7e-6c745236d8b4",
+                            "leftValue": "={{ $json.attendees.some(el => el.email === 'sebastian.diaz@prodigio.tech' && el.responseStatus === 'accepted') }}",
+                            "rightValue": "",
+                            "operator": {
+                                "type": "boolean",
+                                "operation": "true",
+                                "singleValue": true
+                            }
+                        }
+                    ],
+                    "combinator": "and"
+                },
+                "options": {}
+            },
+            "type": "n8n-nodes-base.if",
+            "typeVersion": 2.2,
+            "position": [
+                896,
+                -320
+            ],
+            "id": "3fcc84c6-533c-4fc8-90b9-de20ddcfcb85",
+            "name": "Filter not accepted events"
+        },
+        {
+            "parameters": {
+                "assignments": {
+                    "assignments": [
+                        {
+                            "id": "640a059a-0ada-4c4f-a322-ed6bf7342109",
+                            "name": "source",
+                            "value": "work",
+                            "type": "string"
+                        }
+                    ]
+                },
+                "includeOtherFields": true,
+                "options": {}
+            },
+            "type": "n8n-nodes-base.set",
+            "typeVersion": 3.4,
+            "position": [
+                1120,
+                -320
+            ],
+            "id": "d3691b29-1b1d-4cb4-b32c-7927c71d5cf9",
+            "name": "Add Work Source Property"
+        },
+        {
+            "parameters": {
+                "assignments": {
+                    "assignments": [
+                        {
+                            "id": "34745c41-aae6-48b1-94d2-178c4367c90f",
+                            "name": "source",
+                            "value": "personal",
+                            "type": "string"
+                        }
+                    ]
+                },
+                "includeOtherFields": true,
+                "options": {}
+            },
+            "type": "n8n-nodes-base.set",
+            "typeVersion": 3.4,
+            "position": [
+                1120,
+                -128
+            ],
+            "id": "8b3905ae-d480-4920-9e00-46941935fcb7",
+            "name": "Add Personal Source Property"
+        },
+        {
+            "parameters": {
+                "jsCode": "const workEvents = $input.all().filter(item => item.json.source === 'work');\nconst personalEvents = $input.all().filter(item => item.json.source === 'personal');\n\nconst summaryPreffix = \"[PRODIGIO] \";\n\n// Create a map of existing personal events by summary and start time\nconst personalEventMap = new Map();\npersonalEvents.forEach(event => {\n  const key = `${event.json.summary}_${event.json.start.dateTime}`;\n  personalEventMap.set(key, event);\n});\n\nlet result = [];\n\nworkEvents.forEach(event => {\n  const key = `${summaryPreffix}${event.json.summary}_${event.json.start.dateTime}`;\n  if (personalEventMap.has(key)) {\n    return;\n  }\n    \n  if (!event.json.visibility || event.json.visibility !== 'private') {\n    result.push({\n      json: {\n        summary: `${summaryPreffix}${event.json.summary}`,\n        description: event.json.description || '',\n        start: {\n          dateTime: event.json.start.dateTime,\n          timeZone: event.json.start.timeZone || 'UTC'\n        },\n        end: {\n          dateTime: event.json.end.dateTime,\n          timeZone: event.json.end.timeZone || 'UTC'\n        },\n        location: event.json.location || undefined,\n        attendees: event.json.attendees ? event.json.attendees.map(attendee => ({\n          email: attendee.email,\n          displayName: attendee.displayName || attendee.email\n        })) : undefined,\n        // Mark as busy by default\n        transparency: 'opaque',\n        // Add source information\n        extendedProperties: {\n          private: {\n            source: 'work-sync',\n            originalId: event.json.id\n          }\n        }\n      }\n    });\n  }\n});\n\nreturn result;"
+            },
+            "id": "6147b19a-31e1-4ed4-93e8-98f14c2fb95a",
+            "name": "Filter Only New Events",
+            "type": "n8n-nodes-base.code",
+            "typeVersion": 2,
+            "position": [
+                1568,
+                -224
+            ],
+            "alwaysOutputData": false
+        }
+    ],
+    "pinData": {},
+    "connections": {
+        "Cron Trigger": {
+            "main": [
+                [
+                    {
+                        "node": "Google Work Calendar - Read Events",
+                        "type": "main",
+                        "index": 0
+                    },
+                    {
+                        "node": "Google Personal Calendar - Read Events",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Google Work Calendar - Read Events": {
+            "main": [
+                [
+                    {
+                        "node": "Filter Event Type Working Location",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Google Personal Calendar - Read Events": {
+            "main": [
+                [
+                    {
+                        "node": "Filter Birthday Event Type",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Google Personal Calendar - Create Event": {
+            "main": [
+                [
+                    {
+                        "node": "Log Sync Results",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Merge": {
+            "main": [
+                [
+                    {
+                        "node": "Filter Only New Events",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Log Sync Results": {
+            "main": [
+                []
+            ]
+        },
+        "Filter Event Type Working Location": {
+            "main": [
+                [
+                    {
+                        "node": "Filter not accepted events",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Filter Birthday Event Type": {
+            "main": [
+                [
+                    {
+                        "node": "Add Personal Source Property",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Filter not accepted events": {
+            "main": [
+                [
+                    {
+                        "node": "Add Work Source Property",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Add Work Source Property": {
+            "main": [
+                [
+                    {
+                        "node": "Merge",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Add Personal Source Property": {
+            "main": [
+                [
+                    {
+                        "node": "Merge",
+                        "type": "main",
+                        "index": 1
+                    }
+                ]
+            ]
+        },
+        "Filter Only New Events": {
+            "main": [
+                [
+                    {
+                        "node": "Google Personal Calendar - Create Event",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        }
+    },
+    "active": false,
+    "settings": {
+        "executionOrder": "v1"
+    },
+    "versionId": "a23ba70b-702f-46a4-ae6c-454310cc7bc7",
+    "meta": {
+        "templateCredsSetupCompleted": true,
+        "instanceId": "a07c93820cb33b4c6e37f2cc9f3bf27240a37fe3cf57911e8e67415a3381acc9"
+    },
+    "id": "F76WZ5gJwkcpftoT",
+    "tags": [
+        {
+            "name": "Google Calendar Sync",
+            "id": "xri4yvjoERzcpudd",
+            "createdAt": "2025-09-23T13:47:53.376Z",
+            "updatedAt": "2025-09-23T13:47:53.376Z"
+        }
+    ]
+}
